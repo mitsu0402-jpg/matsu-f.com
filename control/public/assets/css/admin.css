@@ -255,14 +255,15 @@ table {
   box-shadow: var(--shadow);
 }
 
+/* 画像は画面の幅に合わせて、入るだけ列を増やす（1枚の幅は 240px 以上） */
 .image-table tbody {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
 }
 
 .image-table-3 tbody {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
 
 .image-table tr {
