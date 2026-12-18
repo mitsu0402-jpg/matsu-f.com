@@ -276,6 +276,25 @@ try {
   <p>必要情報を入力して、保存後に画像の追加ができます。</p>
 <?php endif; ?>
 
+<?php if ($id): ?>
+  <?php $previewUrl = 'https://matsu-f.com/rentDetail.php?id=' . urlencode((string)$id); ?>
+  <div class="preview-bar">
+    <?php if ((int)$values['status'] === 1): ?>
+      <a class="preview-link" href="<?php echo h($previewUrl); ?>" target="_blank" rel="noopener" title="公開サイトでこの物件のページを開く（別のタブ）">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+        <span>公開ページを見る</span>
+      </a>
+      <span class="preview-hint">保存した内容が表示されます。</span>
+    <?php else: ?>
+      <span class="preview-link is-disabled" title="非公開のため公開サイトには表示されません">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+        <span>公開ページを見る</span>
+      </span>
+      <span class="preview-hint">この物件は非公開のため、公開サイトには表示されません。</span>
+    <?php endif; ?>
+  </div>
+<?php endif; ?>
+
 <form method="post" action="" enctype="multipart/form-data">
   <input type="hidden" name="id" value="<?php echo h((string)$id); ?>">
 
