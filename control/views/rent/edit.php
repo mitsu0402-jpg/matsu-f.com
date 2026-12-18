@@ -337,8 +337,8 @@ try {
         <?php foreach ($imageRows as $img): ?>
           <tr class="draggable-row" data-image-id="<?php echo h((string)$img['id']); ?>">
             <td><img src="../<?php echo h($img['file_path']); ?>" alt="" style="max-width:120px;"></td>
-            <td><input type="number" name="image_sort[<?php echo h((string)$img['id']); ?>]" value="<?php echo h((string)$img['sort']); ?>"></td>
-            <td><input type="checkbox" name="delete_image[]" value="<?php echo h((string)$img['id']); ?>"></td>
+            <td><input type="number" min="0" max="99" title="並び順（0〜99）" name="image_sort[<?php echo h((string)$img['id']); ?>]" value="<?php echo h((string)$img['sort']); ?>"></td>
+            <td><input type="checkbox" title="削除する" name="delete_image[]" value="<?php echo h((string)$img['id']); ?>"></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

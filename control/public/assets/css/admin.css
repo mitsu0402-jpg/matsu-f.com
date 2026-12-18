@@ -286,6 +286,25 @@ table {
   padding: 0;
 }
 
+/* カードの中身がはみ出して、隣のカードに重ならないようにする */
+.image-table tr {
+  min-width: 0;
+}
+
+/* 並び順の数字は2桁まで入る幅にする */
+.image-table input[type="number"] {
+  width: 4.5em;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+/* 削除のチェックを押しやすい大きさにする */
+.image-table input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
 .image-table img {
   width: 100%;
   height: auto;
