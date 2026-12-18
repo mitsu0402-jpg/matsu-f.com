@@ -284,6 +284,8 @@ try {
     <label>画像追加 <input type="file" name="images[]" multiple></label>
   </div>
   <?php if ($imageRows): ?>
+    <p class="image-sort-help">画像をドラッグすると並び順を変えられます（スマホ・タブレットは少し長押ししてから動かします）。変えたあとは「保存」を押してください。</p>
+    <p id="rent-image-sort-note" class="image-sort-note" hidden></p>
     <table id="rent-image-table" class="image-table image-table-3">
       <thead>
         <tr>
@@ -292,9 +294,9 @@ try {
           <th>削除</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-image-sort data-image-sort-note="rent-image-sort-note">
         <?php foreach ($imageRows as $img): ?>
-          <tr class="draggable-row" draggable="true" data-image-id="<?php echo h((string)$img['id']); ?>">
+          <tr class="draggable-row" data-image-id="<?php echo h((string)$img['id']); ?>">
             <td><img src="../<?php echo h($img['file_path']); ?>" alt="" style="max-width:120px;"></td>
             <td><input type="number" name="image_sort[<?php echo h((string)$img['id']); ?>]" value="<?php echo h((string)$img['sort']); ?>"></td>
             <td><input type="checkbox" name="delete_image[]" value="<?php echo h((string)$img['id']); ?>"></td>
@@ -302,49 +304,8 @@ try {
         <?php endforeach; ?>
       </tbody>
     </table>
-    <script>
-      (function () {
-        const table = document.getElementById('rent-image-table');
-        if (!table) return;
-        const tbody = table.querySelector('tbody');
-        let dragRow = null;
-
-        function updateSort() {
-          const rows = tbody.querySelectorAll('.draggable-row');
-          rows.forEach((row, index) => {
-            const input = row.querySelector('input[type="number"]');
-            if (input) {
-              input.value = index + 1;
-            }
-          });
-        }
-
-        tbody.addEventListener('dragstart', (event) => {
-          const row = event.target.closest('.draggable-row');
-          if (!row) return;
-          dragRow = row;
-          event.dataTransfer.effectAllowed = 'move';
-          row.classList.add('dragging');
-        });
-
-        tbody.addEventListener('dragend', () => {
-          if (dragRow) {
-            dragRow.classList.remove('dragging');
-            dragRow = null;
-          }
-          updateSort();
-        });
-
-        tbody.addEventListener('dragover', (event) => {
-          event.preventDefault();
-          const row = event.target.closest('.draggable-row');
-          if (!row || row === dragRow) return;
-          const rect = row.getBoundingClientRect();
-          const next = (event.clientY - rect.top) > rect.height / 2;
-          tbody.insertBefore(dragRow, next ? row.nextSibling : row);
-        });
-      })();
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="assets/js/image-sort.js"></script>
   <?php else: ?>
     <p>画像は未登録です。</p>
   <?php endif; ?>

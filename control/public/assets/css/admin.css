@@ -312,8 +312,40 @@ tr:last-child td {
   border-bottom: none;
 }
 
+.draggable-row {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.draggable-row img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.draggable-row.drag-chosen {
+  cursor: grabbing;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
 .draggable-row.dragging {
-  opacity: 0.6;
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.image-sort-help {
+  margin: 8px 0;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.image-sort-note {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #7a5200;
+  font-weight: bold;
 }
 
 @media (max-width: 768px) {
