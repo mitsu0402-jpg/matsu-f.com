@@ -426,3 +426,23 @@ a.preview-link:hover {
   font-size: 0.85em;
   color: #666;
 }
+
+/* 画像をアップロードしている間に、画面全体に出すお知らせ */
+.upload-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.upload-overlay-box {
+  max-width: 90%;
+  padding: 18px 24px;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: bold;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}

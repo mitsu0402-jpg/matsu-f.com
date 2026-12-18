@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../lib/db.php';
+require_once __DIR__ . '/../../lib/upload_limits.php';
 
 function h(string $value): string
 {
@@ -81,7 +82,10 @@ $copyId = filter_input(INPUT_GET, 'copy_id', FILTER_VALIDATE_INT);
 try {
     $pdo = getPDO();
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (post_was_too_large()) {
+        // 上限を超えて入力内容が空で届いたときは、何も保存しない（物件の情報を消さないため）
+        $error = '送ったデータが大きすぎて受け取れませんでした。何も保存していません。画像の枚数を減らして、分けてアップロードしてください。';
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: $id;
 
         foreach ($fields as $field) {
@@ -191,13 +195,19 @@ try {
                 }
                 $insertImg = $pdo->prepare('INSERT INTO property_images (property_type, property_id, file_path, sort, status, created_at) VALUES (\'rent\', :property_id, :file_path, :sort, 1, NOW())');
                 $fileCount = count($_FILES['images']['name']);
+                $skippedImages = [];
                 for ($i = 0; $i < $fileCount; $i++) {
+                    if ($_FILES['images']['error'][$i] === UPLOAD_ERR_NO_FILE) {
+                        continue;
+                    }
                     if ($_FILES['images']['error'][$i] !== UPLOAD_ERR_OK) {
+                        $skippedImages[] = (string)$_FILES['images']['name'][$i];
                         continue;
                     }
                     $tmpName = $_FILES['images']['tmp_name'][$i];
                     $mime = mime_content_type($tmpName);
                     if (!isset($allowed[$mime])) {
+                        $skippedImages[] = (string)$_FILES['images']['name'][$i];
                         continue;
                     }
                     $ext = $allowed[$mime];
@@ -210,6 +220,9 @@ try {
                             'sort' => 0,
                         ]);
                     }
+                }
+                if ($skippedImages) {
+                    $error = '次の画像は取り込めませんでした（JPEG・PNG・WebP 以外の形式か、大きすぎます）：' . implode('、', $skippedImages);
                 }
             }
         }
@@ -300,8 +313,15 @@ try {
 
   <?php if ($id): ?>
   <div>
-    <label>画像追加 <input type="file" name="images[]" multiple></label>
+    <?php $limits = upload_limits(); ?>
+    <label>画像追加 <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp"
+      data-auto-upload
+      data-max-files="<?php echo h((string)$limits['maxFiles']); ?>"
+      data-max-file-bytes="<?php echo h((string)$limits['maxFileBytes']); ?>"
+      data-max-post-bytes="<?php echo h((string)$limits['maxPostBytes']); ?>"></label>
+    <p class="image-sort-help">画像を選ぶと、そのまま自動でアップロードします（入力中の内容もいっしょに保存されます）。複数枚まとめて選べます。</p>
   </div>
+  <script src="assets/js/image-auto-upload.js"></script>
   <?php if ($imageRows): ?>
     <p class="image-sort-help">画像をドラッグすると並び順を変えられます（スマホ・タブレットは少し長押ししてから動かします）。変えたあとは「保存」を押してください。</p>
     <p id="rent-image-sort-note" class="image-sort-note" hidden></p>
